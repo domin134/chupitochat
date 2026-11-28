@@ -1,0 +1,45 @@
+/* Paleta «feria pop» (ver el lienzo de identidad). Clavel y Albero nunca uno encima del otro. */
+:root {
+  --tinta: #1d1424;
+  --papel: #eceaf4;
+  --albero: #f7b52e;
+  --clavel: #d7192d; /* texto encima: blanco puro */
+  --butano: #ff5b24;
+  --rebujito: #9bdb4d;
+  --azulejo: #2350d8;
+
+  --font-titulo: 'Caprasimo', Georgia, serif;
+  --font-texto: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--albero);
+  color: var(--tinta);
+  font-family: var(--font-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+}
