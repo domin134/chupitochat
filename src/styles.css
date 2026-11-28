@@ -7,9 +7,13 @@
   --butano: #ff5b24;
   --rebujito: #9bdb4d;
   --azulejo: #2350d8;
+  --blanco: #ffffff;
 
   --font-titulo: 'Caprasimo', Georgia, serif;
   --font-texto: 'Bricolage Grotesque', system-ui, sans-serif;
+
+  --borde: 4px solid var(--tinta);
+  --sombra: 5px 5px 0 var(--tinta);
 }
 
 *,
@@ -28,6 +32,8 @@ body {
   background: var(--albero);
   color: var(--tinta);
   font-family: var(--font-texto);
+  font-size: 17px;
+  line-height: 1.35;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -37,9 +43,482 @@ h3 {
   font-family: var(--font-titulo);
   font-weight: 400;
   margin: 0;
+  line-height: 1.05;
 }
 
-button {
+p {
+  margin: 0;
+}
+
+button,
+input {
   font: inherit;
-  min-height: 44px;
+  color: inherit;
+}
+
+/* ---------- Pantalla ---------- */
+
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+}
+
+.screen--albero {
+  background-color: var(--albero);
+  background-image: radial-gradient(circle, rgba(255, 91, 36, 0.3) 7px, transparent 8px),
+    radial-gradient(circle, rgba(255, 91, 36, 0.3) 7px, transparent 8px);
+  background-size: 48px 48px;
+  background-position: 0 0, 24px 24px;
+}
+
+.screen--papel {
+  background: var(--papel);
+}
+
+.screen--azulejo {
+  background: var(--azulejo);
+  color: var(--papel);
+}
+
+.screen__inner {
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.center {
+  text-align: center;
+  align-items: center;
+}
+
+/* ---------- Marca ---------- */
+
+.logo {
+  font-family: var(--font-titulo);
+  color: var(--papel);
+  -webkit-text-stroke: 1.2px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 2px 2px 0 var(--tinta);
+  line-height: 1;
+}
+
+.logo--big {
+  font-size: clamp(56px, 18vw, 92px);
+  -webkit-text-stroke: 3px var(--tinta);
+  text-shadow: 4px 4px 0 var(--tinta);
+  line-height: 0.95;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 25px;
+}
+
+.pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pill--azulejo {
+  background: var(--azulejo);
+}
+
+/* ---------- Tarjetas y botones ---------- */
+
+.card {
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--papel);
+  border: var(--borde);
+  box-shadow: 6px 6px 0 var(--tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card--azulejo {
+  background: var(--azulejo);
+  color: var(--papel);
+}
+
+.card--rebujito {
+  background: var(--rebujito);
+}
+
+.card--tinta {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.eyebrow {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.btn {
+  min-height: 60px;
+  padding: 0 20px;
+  border-radius: 18px;
+  border: var(--borde);
+  box-shadow: var(--sombra);
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--azulejo);
+  color: var(--papel);
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--tinta);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--papel {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+.btn--tinta {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.btn--small {
+  min-height: 46px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.input {
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: var(--borde);
+  background: var(--blanco);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.input:focus {
+  outline: 3px solid var(--azulejo);
+  outline-offset: 2px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ---------- Jugadoras ---------- */
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.player-btn {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border: var(--borde);
+  box-shadow: 4px 4px 0 var(--tinta);
+  background: var(--papel);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.player-btn[aria-pressed='true'] {
+  background: var(--azulejo);
+  color: var(--papel);
+}
+
+.player-btn .you {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--papel);
+  border: 3px solid var(--tinta);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avatar {
+  flex: none;
+  display: inline-block;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.avatar-opt {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.avatar-opt[aria-pressed='true'] {
+  border-color: var(--tinta);
+  background: var(--blanco);
+  box-shadow: 3px 3px 0 var(--tinta);
+}
+
+.avatar-opt:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.avatar-opt__taken {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---------- Barra de la anfitriona ---------- */
+
+.hostbar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -16px -24px;
+  padding: 12px 16px 20px;
+  background: var(--tinta);
+  color: var(--papel);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 22px 22px 0 0;
+}
+
+.hostbar__label {
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.hostbar .btn {
+  border-color: var(--papel);
+  box-shadow: 4px 4px 0 var(--papel);
+}
+
+.hostbar__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* ---------- Revelaciones ---------- */
+
+.big-name {
+  font-family: var(--font-titulo);
+  font-size: clamp(48px, 15vw, 76px);
+  line-height: 1;
+  color: var(--papel);
+  -webkit-text-stroke: 2.5px var(--tinta);
+  paint-order: stroke fill;
+  text-shadow: 4px 4px 0 var(--tinta);
+  word-break: break-word;
+}
+
+.drum {
+  animation: drum 0.18s infinite alternate ease-in-out;
+}
+
+@keyframes drum {
+  from {
+    transform: rotate(-6deg) scale(1);
+  }
+  to {
+    transform: rotate(6deg) scale(1.06);
+  }
+}
+
+.pop {
+  animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.dots::after {
+  content: '';
+  animation: dots 1.2s infinite steps(4);
+}
+
+@keyframes dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '…';
+  }
+}
+
+.roulette {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roulette__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  border: var(--borde);
+  background: var(--papel);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.roulette__item--on {
+  background: var(--rebujito);
+  box-shadow: var(--sombra);
+  transform: scale(1.04);
+}
+
+.gift {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+.palmares {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.palmares__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--papel);
+  border: 3px solid var(--tinta);
+}
+
+.palmares__cat {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.palmares__name {
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.qr {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background: var(--blanco);
+  border-radius: 18px;
+  border: var(--borde);
+  padding: 10px;
+}
+
+.code {
+  font-family: var(--font-titulo);
+  font-size: 44px;
+  letter-spacing: 6px;
+  text-align: center;
+}
+
+.muted {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--clavel);
+  background: var(--blanco);
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 15px;
 }
