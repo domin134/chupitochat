@@ -4,6 +4,7 @@ import { backend } from '../game/backend'
 import { QUESTIONS_PER_CATEGORY } from '../game/content'
 import {
   activePlayers,
+  categoryKeys,
   currentCategory,
   currentVoteKey,
   hurry,
@@ -244,8 +245,8 @@ export function ControlScreen({ game }: Props) {
   function advance() {
     if (!confirmMissing()) return
     const now = Date.now()
-    if (isTiebreak) backend.hostUpdate(game.code, (g) => revealTiebreak(g, now))
-    else if (isLast) backend.hostUpdate(game.code, (g) => revealCategory(g, now))
+    if (isTiebreak) backend.reveal(game.code, [currentVoteKey(game)], (g) => revealTiebreak(g, now))
+    else if (isLast) backend.reveal(game.code, categoryKeys(game.round), (g) => revealCategory(g, now))
     else backend.hostUpdate(game.code, nextQuestion)
   }
 

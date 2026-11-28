@@ -20,7 +20,18 @@ Abre la dirección que muestra la terminal. Para probar con varias jugadoras, ab
 
 Cada subida a `main` publica la web con GitHub Actions (`.github/workflows/deploy.yml`). La primera vez hay que activar Pages en el repositorio: **Settings → Pages → Source: GitHub Actions**.
 
+Para probar sin conexión, con la partida guardada en el navegador:
+
+```bash
+VITE_BACKEND=local npm run dev
+```
+
 ## Técnica
 
 - Vite + React + TypeScript, servido como web estática en GitHub Pages.
-- Firebase Realtime Database + auth anónima para la partida en tiempo real (pendiente).
+- Firebase Realtime Database + identidad anónima para la partida en tiempo real (`src/game/firebaseBackend.ts`). En desarrollo cada pestaña es una jugadora distinta; en el móvil la identidad se recuerda para volver a la partida.
+- Votos secretos: cada voto se guarda como «ya he votado» + papeleta sin nombre. Nadie puede leer las papeletas hasta que la anfitriona abre esa votación, y en ningún sitio queda quién votó a quién.
+
+## Reglas de Firebase
+
+Las reglas están en `database.rules.json`. Para publicarlas: consola de Firebase → **Realtime Database → Reglas**, pega el contenido del archivo y pulsa **Publicar**. Hay que repetirlo cada vez que cambie el archivo.

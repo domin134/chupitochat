@@ -3,7 +3,7 @@ import { ProfileForm } from '../components/ProfileForm'
 import { Screen, TopBar } from '../components/ui'
 import { backend } from '../game/backend'
 import { MAX_PLAYERS } from '../game/content'
-import { activePlayers, normalizeName, randomId } from '../game/logic'
+import { activePlayers, normalizeName } from '../game/logic'
 import type { Game } from '../game/types'
 
 /** J1: entrar con nombre e icono. */
@@ -18,7 +18,7 @@ export function Join({ game, onJoined }: { game: Game; onJoined: () => void }) {
       return setError(`Ya hay una ${name}. Ponte otro nombre, por ejemplo «${name} M.».`)
     }
     if (takenBy[avatar]) return setError('Ese icono lo acaba de coger otra. Elige otro.')
-    const id = randomId()
+    const id = backend.newPlayerId(game.code)
     await backend.join(game.code, { id, name, avatar, joinedAt: Date.now() })
     backend.setMyId(game.code, id)
     onJoined()

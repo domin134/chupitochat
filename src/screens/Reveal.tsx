@@ -7,6 +7,7 @@ import {
   finishRoulette,
   isLastRound,
   prizesByPlayer,
+  resultOf,
   rouletteFrame,
   ROULETTE_MS,
   toPalmares,
@@ -94,7 +95,7 @@ export function RouletteScreen({ game, isHost }: Props) {
 
 /** P2: ganadora de la categoría. Ni regalo ni misión: lo descubre al abrir el paquete. */
 export function WinnerScreen({ game, myId, isHost }: Props) {
-  const result = game.results?.[game.round]
+  const result = resultOf(game, game.round)
   const winner = result ? game.players?.[result.winner] : undefined
   const cat = currentCategory(game)
   const votes = result?.totals?.[result.winner] ?? 0
@@ -138,9 +139,9 @@ export function WinnerScreen({ game, myId, isHost }: Props) {
 }
 
 function wonCategories(game: Game, playerId: string) {
-  return Object.entries(game.results ?? {})
-    .filter(([, r]) => r.winner === playerId)
-    .map(([round]) => CATEGORIES[game.categoryOrder[Number(round)]].title)
+  return game.categoryOrder
+    .filter((_, round) => resultOf(game, round)?.winner === playerId)
+    .map((catIndex) => CATEGORIES[catIndex].title)
 }
 
 /** P3: la más ganadora. */
@@ -204,7 +205,7 @@ export function PalmaresScreen({ game, myId }: Props) {
       )}
       <div className="palmares">
         {game.categoryOrder.map((catIndex, round) => {
-          const r = game.results?.[round]
+          const r = resultOf(game, round)
           const p = r ? game.players?.[r.winner] : undefined
           return (
             <div key={round} className="palmares__row">

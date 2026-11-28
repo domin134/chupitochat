@@ -3,7 +3,7 @@ import { ProfileForm } from '../components/ProfileForm'
 import { Btn, Screen } from '../components/ui'
 import { backend } from '../game/backend'
 import { CATEGORIES } from '../game/content'
-import { generateCode, randomId, shuffled } from '../game/logic'
+import { generateCode, shuffled } from '../game/logic'
 import type { Game } from '../game/types'
 
 /** Portada: crear partida (anfitriona) o entrar con un código. */
@@ -16,7 +16,7 @@ export function Home({ onGo }: { onGo: (code: string) => void }) {
   async function create(name: string, avatar: string) {
     let newCode = generateCode()
     while (await backend.exists(newCode)) newCode = generateCode()
-    const hostId = randomId()
+    const hostId = backend.newPlayerId(newCode)
     const indices = CATEGORIES.map((_, i) => i)
     const now = Date.now()
     const game: Game = {

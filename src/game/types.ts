@@ -63,7 +63,10 @@ export interface Game {
   voted?: Record<string, Record<string, true>>
   /** Papeletas sin nombre (clave de votación → id aleatorio → jugadora votada). */
   ballots?: Record<string, Record<string, string>>
+  /** Clave `r0`…`r7`. */
   results?: Record<string, RoundResult>
+  /** Votos sumados de la categoría en curso, guardados al revelar. */
+  roundTotals?: Record<string, number> | null
   /** Mientras dura el redoble: a qué fase se pasa después. */
   afterDrumroll?: Phase | null
   drumrollAt?: number | null

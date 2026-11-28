@@ -21,6 +21,15 @@ function codeFromUrl(): string | null {
 
 export default function App() {
   const [code, setCode] = useState<string | null>(codeFromUrl)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    backend
+      .ready()
+      .then(() => setReady(true))
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+  }, [])
 
   useEffect(() => {
     const onPop = () => setCode(codeFromUrl())
@@ -28,14 +37,62 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
+  if (error) {
+    return (
+      <Screen>
+        <TopBar />
+        <div className="card center">
+          <h1 style={{ fontSize: 28 }}>No podemos conectar</h1>
+          <p className="muted">Revisa tu conexión y vuelve a abrir el enlace.</p>
+          <p className="error">{error}</p>
+        </div>
+      </Screen>
+    )
+  }
+  if (!ready) {
+    return (
+      <Screen>
+        <TopBar />
+        <p className="center muted">
+          Conectando<span className="dots" />
+        </p>
+      </Screen>
+    )
+  }
+
   function go(next: string | null) {
     const url = next ? `${import.meta.env.BASE_URL}?p=${next}` : import.meta.env.BASE_URL
     history.pushState(null, '', url)
     setCode(next)
   }
 
-  if (!code) return <Home onGo={go} />
-  return <GameRoot code={code} onExit={() => go(null)} />
+  return (
+    <>
+      <ErrorToast />
+      {code ? <GameRoot code={code} onExit={() => go(null)} /> : <Home onGo={go} />}
+    </>
+  )
+}
+
+/** Si una escritura falla (sin conexión, reglas…), que se vea en lugar de quedarse colgado. */
+function ErrorToast() {
+  const [message, setMessage] = useState<string | null>(null)
+  useEffect(() => {
+    const onError = (e: PromiseRejectionEvent) => {
+      const reason = e.reason instanceof Error ? e.reason.message : String(e.reason)
+      setMessage(/permission/i.test(reason) ? 'No se ha podido guardar: permiso denegado.' : `Algo ha fallado: ${reason}`)
+    }
+    window.addEventListener('unhandledrejection', onError)
+    return () => window.removeEventListener('unhandledrejection', onError)
+  }, [])
+  if (!message) return null
+  return (
+    <div role="alert" style={{ position: 'fixed', top: 12, left: 12, right: 12, zIndex: 20, display: 'flex', justifyContent: 'center' }}>
+      <button type="button" className="error" onClick={() => setMessage(null)} style={{ border: 'var(--borde)', maxWidth: 456, cursor: 'pointer' }}>
+        {message} · Cerrar
+      </button>
+    </div>
+  )
 }
 
 function GameRoot({ code, onExit }: { code: string; onExit: () => void }) {

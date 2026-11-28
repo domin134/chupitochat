@@ -52,6 +52,20 @@ export function questionKey(round: number, question: number) {
   return `r${round}-q${question}`
 }
 
+/** Las 3 votaciones de una categoría. */
+export function categoryKeys(round: number): string[] {
+  return Array.from({ length: QUESTIONS_PER_CATEGORY }, (_, q) => questionKey(round, q))
+}
+
+/** Clave de texto para que Firebase no convierta los resultados en una lista. */
+export function resultKey(round: number) {
+  return `r${round}`
+}
+
+export function resultOf(g: Game, round: number): RoundResult | undefined {
+  return g.results?.[resultKey(round)]
+}
+
 /** Clave de la votación abierta ahora mismo (pregunta o desempate). */
 export function currentVoteKey(g: Game): string {
   if (g.phase === 'desempate') return g.tiebreak?.context === 'final' ? 'final-d' : `r${g.round}-d`
@@ -93,22 +107,19 @@ export function topAmong(totals: Record<string, number>, among: string[]): strin
 }
 
 function categoryTotals(g: Game): Record<string, number> {
-  return tally(
-    g,
-    Array.from({ length: QUESTIONS_PER_CATEGORY }, (_, q) => questionKey(g.round, q)),
-  )
+  return tally(g, categoryKeys(g.round))
 }
 
 export function prizesByPlayer(g: Game): Record<string, number> {
   const prizes: Record<string, number> = {}
-  for (const r of Object.values(g.results ?? {})) prizes[r.winner] = (prizes[r.winner] ?? 0) + 1
+  for (const r of Object.values(g.results ?? {})) if (r) prizes[r.winner] = (prizes[r.winner] ?? 0) + 1
   return prizes
 }
 
 function votesByPlayer(g: Game): Record<string, number> {
   const votes: Record<string, number> = {}
   for (const r of Object.values(g.results ?? {})) {
-    for (const [id, n] of Object.entries(r.totals ?? {})) votes[id] = (votes[id] ?? 0) + n
+    for (const [id, n] of Object.entries(r?.totals ?? {})) votes[id] = (votes[id] ?? 0) + n
   }
   return votes
 }
@@ -150,7 +161,16 @@ export function hurry(g: Game, now: number): Game {
 export function revealCategory(g: Game, now: number): Game {
   const totals = categoryTotals(g)
   const ids = activePlayers(g).map((p) => p.id)
-  const base: Game = { ...g, phase: 'redoble', drumrollAt: now, hurryUntil: null, tiebreak: null, roulette: null }
+  // El recuento se guarda ya: el desempate y la ruleta no vuelven a leer las papeletas.
+  const base: Game = {
+    ...g,
+    phase: 'redoble',
+    drumrollAt: now,
+    hurryUntil: null,
+    tiebreak: null,
+    roulette: null,
+    roundTotals: totals,
+  }
   const anyVote = Object.values(totals).some((n) => n > 0)
 
   if (!anyVote) {
@@ -164,7 +184,7 @@ export function revealCategory(g: Game, now: number): Game {
   const top = topAmong(totals, Object.keys(totals))
   if (top.length === 1) {
     const result: RoundResult = { winner: top[0], totals }
-    return { ...base, afterDrumroll: 'ganadora', results: { ...g.results, [g.round]: result } }
+    return { ...base, afterDrumroll: 'ganadora', results: { ...g.results, [resultKey(g.round)]: result } }
   }
   return { ...base, afterDrumroll: 'desempate', tiebreak: { context: 'categoria', candidates: top } }
 }
@@ -206,13 +226,13 @@ function declareWinner(
   if (context === 'final') {
     return { ...g, phase: 'masGanadora', final: { winner, prizes: prizesByPlayer(g)[winner] ?? 0 } }
   }
-  const result: RoundResult = { winner, totals: categoryTotals(g), ...how }
-  return { ...g, phase: 'ganadora', results: { ...g.results, [g.round]: result } }
+  const result: RoundResult = { winner, totals: g.roundTotals ?? categoryTotals(g), ...how }
+  return { ...g, phase: 'ganadora', results: { ...g.results, [resultKey(g.round)]: result } }
 }
 
 /** Desde la ganadora: siguiente categoría o, tras la última, el premio a la más ganadora. */
 export function afterWinner(g: Game, now: number): Game {
-  if (!isLastRound(g)) return { ...g, phase: 'categoria', round: g.round + 1, question: 0 }
+  if (!isLastRound(g)) return { ...g, phase: 'categoria', round: g.round + 1, question: 0, roundTotals: null }
 
   const prizes = prizesByPlayer(g)
   const byPrizes = topAmong(prizes, Object.keys(prizes))
